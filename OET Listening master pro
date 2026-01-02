@@ -149,7 +149,7 @@
     </div>
 
     <script>
-        const apiKey = "AIzaSyDkPSxOmpLa2P6ybkkyG_M8J-15OY77nAQ";
+        const apiKey = "";
         const TTS_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=";
         const LLM_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=";
 
