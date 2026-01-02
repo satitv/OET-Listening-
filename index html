@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OET Listening Master - Lite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans Thai', 'Inter', sans-serif; background-color: #f8fafc; }
+        .premium-locked { filter: blur(4px); pointer-events: none; }
+    </style>
+</head>
+<body class="bg-slate-50">
+
+    <div class="max-w-md mx-auto min-h-screen flex flex-col p-6">
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-indigo-900">OET Listening</h1>
+            <p class="text-slate-500">ฝึกฟังเพื่อการสอบบุคลากรทางการแพทย์</p>
+        </header>
+
+        <!-- Profile/Subscription Status -->
+        <div class="bg-white p-4 rounded-2xl shadow-sm mb-6 border border-indigo-100 flex justify-between items-center">
+            <div>
+                <p class="text-xs text-slate-400 uppercase font-bold">สถานะบัญชี</p>
+                <p id="userStatus" class="text-indigo-600 font-bold">Free Version</p>
+            </div>
+            <button onclick="upgradePrompt()" class="bg-amber-400 text-amber-900 text-xs font-bold px-3 py-2 rounded-full hover:bg-amber-300 transition-all">
+                🌟 UPGRADE
+            </button>
+        </div>
+
+        <!-- Listening Modules -->
+        <div class="space-y-4 overflow-y-auto flex-1">
+            
+            <!-- Item 1: Free -->
+            <div onclick="startListening('Hypertension Diagnosis', false)" class="bg-white p-5 rounded-2xl shadow-sm border-l-4 border-emerald-500 cursor-pointer hover:shadow-md transition-all">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h3 class="font-bold text-slate-800">1. การวินิจฉัยโรคความดัน</h3>
+                        <p class="text-xs text-slate-400">ระดับ: พื้นฐาน • 2 นาที</p>
+                    </div>
+                    <span class="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-1 rounded">FREE</span>
+                </div>
+            </div>
+
+            <!-- Item 2: Premium -->
+            <div onclick="upgradePrompt()" class="bg-white p-5 rounded-2xl shadow-sm border-l-4 border-slate-300 cursor-pointer group">
+                <div class="flex justify-between items-start">
+                    <div class="opacity-50">
+                        <h3 class="font-bold text-slate-800">2. เคสฉุกเฉิน: ภาวะหัวใจขาดเลือด</h3>
+                        <p class="text-xs text-slate-400">ระดับ: สูง • 5 นาที</p>
+                    </div>
+                    <span class="text-slate-400">🔒</span>
+                </div>
+            </div>
+
+            <!-- AI Custom Gen -->
+            <div class="mt-8">
+                <p class="text-sm font-bold text-slate-400 mb-3 uppercase">สร้างโจทย์โดย AI (Gemini)</p>
+                <button onclick="generateCustom()" class="w-full bg-indigo-600 text-white p-4 rounded-2xl font-bold shadow-lg shadow-indigo-200 hover:bg-indigo-700 active:scale-95 transition-all">
+                    ✨ สร้างโจทย์ฟังใหม่ (หัวข้อที่คุณเลือก)
+                </button>
+            </div>
+        </div>
+
+        <footer class="mt-8 text-center text-[10px] text-slate-300">
+            Powered by Gemini AI • OET Preparation Platform
+        </footer>
+    </div>
+
+    <!-- UI Modal (Simple) -->
+    <div id="modal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-6 z-50 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-8 text-center shadow-2xl">
+            <div class="text-5xl mb-4">🌟</div>
+            <h2 class="text-2xl font-bold text-slate-800 mb-2">เข้าถึงเนื้อหา Premium</h2>
+            <p class="text-slate-500 text-sm mb-6">ปลดล็อกบทเรียนฟังกว่า 100+ เคส และระบบวิเคราะห์คำศัพท์จาก AI ไม่จำกัด</p>
+            <button class="w-full bg-amber-400 text-amber-900 font-bold py-3 rounded-xl mb-3">สมัครสมาชิก 299.- / เดือน</button>
+            <button onclick="closeModal()" class="text-slate-400 text-sm">ไว้ทีหลัง</button>
+        </div>
+    </div>
+
+    <script>
+        function upgradePrompt() {
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        function startListening(topic, isPremium) {
+            if (isPremium) {
+                upgradePrompt();
+            } else {
+                // เชื่อมต่อกับระบบ TTS ที่เราทำไว้ก่อนหน้านี้
+                alert('เริ่มเล่นเสียงหัวข้อ: ' + topic + '\n(เชื่อมต่อกับ Gemini TTS API)');
+            }
+        }
+
+        function generateCustom() {
+            const topic = prompt("กรุณาระบุหัวข้อทางการแพทย์ที่ต้องการฝึกฟัง:");
+            if (topic) {
+                alert("AI กำลังสร้างบทสนทนาเรื่อง: " + topic);
+                // เรียกใช้ฟังก์ชัน generateScenario จากโค้ดก่อนหน้า
+            }
+        }
+    </script>
+</body>
+</html>
+
