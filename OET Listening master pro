@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OET Master - Gemini AI Listening & Insight</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Noto Sans Thai', 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .container {
+            max-width: 95%;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-left-color: #ffffff;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="antialiased text-slate-800">
+
+    <div class="container min-h-screen flex flex-col items-center py-8">
+        <header class="w-full max-w-3xl mb-8">
+            <h1 class="text-4xl font-extrabold text-center text-indigo-900 mb-2">
+                🏥 OET Listening Master Pro
+            </h1>
+            <p class="text-center text-slate-600 font-medium">ยกระดับการฝึกฟังและการวิเคราะห์ทางคลินิกด้วย ✨ Gemini AI</p>
+        </header>
+
+        <main class="w-full max-w-3xl space-y-6">
+            
+            <!-- AI Generation Controls -->
+            <section class="glass-morphism p-6 rounded-2xl shadow-lg">
+                <h2 class="text-lg font-bold text-indigo-700 mb-4 flex items-center">
+                    <span class="mr-2">✨</span> ศูนย์ควบคุม AI อัจฉริยะ
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <button onclick="generateScenario()" id="genScenarioBtn" class="flex items-center justify-center space-x-2 px-3 py-3 bg-white border-2 border-indigo-500 text-indigo-700 font-bold rounded-xl hover:bg-indigo-50 transition-all active:scale-95 disabled:opacity-50 text-sm">
+                        <span>✨ สร้างบทสนทนา</span>
+                    </button>
+                    <button onclick="generateQuiz()" id="genQuizBtn" class="flex items-center justify-center space-x-2 px-3 py-3 bg-white border-2 border-emerald-500 text-emerald-700 font-bold rounded-xl hover:bg-emerald-50 transition-all active:scale-95 disabled:opacity-50 text-sm">
+                        <span>✨ สร้าง Quiz</span>
+                    </button>
+                    <button onclick="analyzeVocab()" id="analyzeVocabBtn" class="flex items-center justify-center space-x-2 px-3 py-3 bg-white border-2 border-amber-500 text-amber-700 font-bold rounded-xl hover:bg-amber-50 transition-all active:scale-95 disabled:opacity-50 text-sm">
+                        <span>✨ วิเคราะห์คำศัพท์</span>
+                    </button>
+                    <button onclick="summarizeMedicalCase()" id="summaryBtn" class="flex items-center justify-center space-x-2 px-3 py-3 bg-white border-2 border-rose-500 text-rose-700 font-bold rounded-xl hover:bg-rose-50 transition-all active:scale-95 disabled:opacity-50 text-sm">
+                        <span>✨ สรุปเคสแพทย์</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Text & Playback Area -->
+            <section class="glass-morphism p-6 rounded-2xl shadow-xl border-t-4 border-indigo-500">
+                <div class="mb-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <label for="textInput" class="block text-lg font-bold text-slate-700">บทสนทนา OET:</label>
+                        <button onclick="clearAll()" class="text-sm text-slate-400 hover:text-red-500 transition-colors">ล้างข้อมูลทั้งหมด</button>
+                    </div>
+                    <textarea id="textInput" 
+                              rows="8" 
+                              placeholder="Doctor: Hello, how are you feeling today?&#10;Patient: I have a severe headache..."
+                              class="w-full p-4 border-2 border-slate-200 rounded-xl focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 resize-none font-mono text-sm bg-slate-50"
+                              aria-label="บทสนทนาสำหรับ OET"></textarea>
+                </div>
+
+                <div class="flex flex-col space-y-3">
+                    <button id="speakButton" 
+                            onclick="handleSpeak()"
+                            class="w-full flex items-center justify-center space-x-2 px-6 py-4 bg-indigo-600 text-white font-bold rounded-xl shadow-lg hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 transition-all active:scale-95 disabled:bg-indigo-300">
+                        <svg id="speakIcon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H1.424 5.586a2 2 0 01-1.414-3.414l6.586-6.586a1 1 0 011.414 0l6.586 6.586a2 2 0 01-1.414 3.414H5.586z"></path>
+                        </svg>
+                        <div id="speakText">ฟังเสียงบทสนทนาทางการแพทย์</div>
+                    </button>
+                </div>
+
+                <div id="statusMessage" class="mt-4 p-3 text-sm rounded-lg text-center bg-slate-100 text-slate-500" role="status">
+                    พร้อมสำหรับการเรียนรู้
+                </div>
+            </section>
+
+            <!-- Insight Area (Dynamic Sections) -->
+            <div id="insightGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Vocabulary Analysis Section -->
+                <section id="vocabSection" class="hidden glass-morphism p-6 rounded-2xl shadow-lg border-t-4 border-amber-500">
+                    <h2 class="text-xl font-bold text-amber-800 mb-4 flex items-center">
+                        <span class="mr-2">📚</span> วิเคราะห์คำศัพท์ (Vocab Insight)
+                    </h2>
+                    <div id="vocabContainer" class="prose prose-sm text-slate-700 max-w-none">
+                        <!-- Vocab will be injected here -->
+                    </div>
+                </section>
+
+                <!-- Medical Summary Section -->
+                <section id="summarySection" class="hidden glass-morphism p-6 rounded-2xl shadow-lg border-t-4 border-rose-500">
+                    <h2 class="text-xl font-bold text-rose-800 mb-4 flex items-center">
+                        <span class="mr-2">📋</span> สรุปบันทึกทางการแพทย์
+                    </h2>
+                    <div id="summaryContainer" class="prose prose-sm text-slate-700 max-w-none">
+                        <!-- Summary will be injected here -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- Quiz Display Area -->
+            <section id="quizSection" class="hidden glass-morphism p-6 rounded-2xl shadow-lg border-t-4 border-emerald-500">
+                <h2 class="text-xl font-bold text-emerald-800 mb-4 flex items-center">
+                    <span class="mr-2">📝</span> แบบทดสอบการฟัง (OET Quiz)
+                </h2>
+                <div id="quizContainer" class="space-y-6">
+                    <!-- Quiz content will be injected here -->
+                </div>
+                <div class="mt-8">
+                    <button onclick="checkAnswers()" class="w-full py-4 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700 transition-all shadow-md active:scale-95">ตรวจคำตอบและดูผลคะแนน</button>
+                </div>
+            </section>
+            
+        </main>
+
+        <footer class="mt-12 text-slate-400 text-sm text-center">
+            &copy; 2026 OET Master App - AI Powered Medical Education
+        </footer>
+    </div>
+
+    <!-- Notification Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+        <div class="bg-white p-8 rounded-3xl shadow-2xl flex flex-col items-center space-y-4 max-w-xs w-full">
+            <div class="spinner !w-14 !h-14 !border-indigo-600 !border-l-transparent border-4"></div>
+            <p id="loadingMsg" class="font-bold text-indigo-900 text-center">กำลังเชื่อมต่อกับ Gemini AI...</p>
+        </div>
+    </div>
+
+    <script>
+        const apiKey = "";
+        const TTS_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=";
+        const LLM_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=";
+
+        const SPEAKER_VOICES = {
+            "Doctor": "Charon",
+            "Nurse": "Leda",
+            "Patient": "Puck",
+            "Pharmacist": "Kore",
+            "Specialist": "Charon",
+            "GP": "Charon"
+        };
+
+        let currentQuizData = [];
+
+        // --- Fetch Helper with Backoff ---
+        async function fetchWithRetry(url, options, maxRetries = 5) {
+            let delay = 1000;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) return await response.json();
+                    if (response.status !== 429) throw new Error(`HTTP Error: ${response.status}`);
+                } catch (err) {
+                    if (i === maxRetries - 1) throw err;
+                }
+                await new Promise(r => setTimeout(r, delay));
+                delay *= 2;
+            }
+        }
+
+        // --- New Gemini LLM Features ---
+
+        async function analyzeVocab() {
+            const script = document.getElementById('textInput').value.trim();
+            if (!script) {
+                updateStatus("error", "กรุณาระบุบทสนทนาก่อนทำการวิเคราะห์คำศัพท์");
+                return;
+            }
+
+            showLoading("กำลังวิเคราะห์คำศัพท์ทางการแพทย์...");
+            const systemPrompt = "You are an OET vocabulary expert. Extract 4-5 key medical terms or professional idioms from the provided script. For each, provide: 1) Medical Definition, 2) OET usage context, and 3) Thai explanation. Format as clean HTML list items.";
+            const userQuery = `Script: ${script}`;
+
+            try {
+                const data = await fetchWithRetry(`${LLM_URL}${apiKey}`, {
+                    method: 'POST',
+                    body: JSON.stringify({ 
+                        contents: [{ parts: [{ text: userQuery }] }], 
+                        systemInstruction: { parts: [{ text: systemPrompt }] } 
+                    })
+                });
+                const htmlContent = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (htmlContent) {
+                    document.getElementById('vocabContainer').innerHTML = htmlContent;
+                    document.getElementById('vocabSection').classList.remove('hidden');
+                    updateStatus("success", "วิเคราะห์คำศัพท์เสร็จสมบูรณ์!");
+                }
+            } catch (err) {
+                updateStatus("error", "การวิเคราะห์ล้มเหลว: " + err.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function summarizeMedicalCase() {
+            const script = document.getElementById('textInput').value.trim();
+            if (!script) {
+                updateStatus("error", "กรุณาระบุบทสนทนาก่อนสรุปเคส");
+                return;
+            }
+
+            showLoading("กำลังสรุปข้อมูลทางคลินิก...");
+            const systemPrompt = "You are a senior medical consultant. Summarize the clinical interaction in the script as a professional medical note. Include: Patient Presentation, Relevant History, and Proposed Plan. Respond in Thai with a professional tone. Format with clear headings.";
+            const userQuery = `Dialogue to summarize: ${script}`;
+
+            try {
+                const data = await fetchWithRetry(`${LLM_URL}${apiKey}`, {
+                    method: 'POST',
+                    body: JSON.stringify({ 
+                        contents: [{ parts: [{ text: userQuery }] }], 
+                        systemInstruction: { parts: [{ text: systemPrompt }] } 
+                    })
+                });
+                const summary = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (summary) {
+                    document.getElementById('summaryContainer').innerHTML = summary.replace(/\n/g, '<br>');
+                    document.getElementById('summarySection').classList.remove('hidden');
+                    updateStatus("success", "สรุปเคสแพทย์เรียบร้อยแล้ว!");
+                }
+            } catch (err) {
+                updateStatus("error", "ไม่สามารถสรุปเคสได้: " + err.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // --- Existing Features ---
+
+        async function generateScenario() {
+            showLoading("Gemini กำลังสร้างบทสนทนา OET ใหม่...");
+            const systemPrompt = "You are an expert OET content creator. Generate a complex OET-style dialogue between a healthcare professional and a patient. Include realistic clinical terms. Format: 'SpeakerName: Text'. Words: 200. Language: English.";
+            const topics = ["Diabetes management", "Post-op instructions", "Chest pain diagnosis", "Asthma flare-up", "Mental health consultation"];
+            const randomTopic = topics[Math.floor(Math.random() * topics.length)];
+            const userQuery = `Generate a dialogue about ${randomTopic}.`;
+
+            try {
+                const data = await fetchWithRetry(`${LLM_URL}${apiKey}`, {
+                    method: 'POST',
+                    body: JSON.stringify({ contents: [{ parts: [{ text: userQuery }] }], systemInstruction: { parts: [{ text: systemPrompt }] } })
+                });
+                const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (text) {
+                    clearInsights();
+                    document.getElementById('textInput').value = text.trim();
+                    updateStatus("success", "สร้างบทสนทนาใหม่สำเร็จ!");
+                }
+            } catch (err) {
+                updateStatus("error", "ไม่สามารถสร้างบทสนทนาได้: " + err.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function generateQuiz() {
+            const script = document.getElementById('textInput').value.trim();
+            if (!script) {
+                updateStatus("error", "กรุณามีบทสนทนาก่อนสร้างคำถาม");
+                return;
+            }
+
+            showLoading("กำลังสร้างแบบทดสอบความเข้าใจ...");
+            const systemPrompt = "You are an OET examiner. Create 3 deep-comprehension multiple choice questions in Thai based on the dialogue. Output JSON only.";
+            const userQuery = `Dialogue: ${script}`;
+
+            try {
+                const data = await fetchWithRetry(`${LLM_URL}${apiKey}`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: userQuery }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] },
+                        generationConfig: {
+                            responseMimeType: "application/json",
+                            responseSchema: {
+                                type: "OBJECT",
+                                properties: {
+                                    quiz: {
+                                        type: "ARRAY",
+                                        items: {
+                                            type: "OBJECT",
+                                            properties: {
+                                                question: { type: "STRING" },
+                                                options: { type: "ARRAY", items: { type: "STRING" } },
+                                                answerIndex: { type: "NUMBER" }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    })
+                });
+
+                const quizResult = JSON.parse(data.candidates[0].content.parts[0].text);
+                renderQuiz(quizResult.quiz);
+            } catch (err) {
+                updateStatus("error", "ไม่สามารถสร้างแบบทดสอบได้: " + err.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function renderQuiz(quiz) {
+            currentQuizData = quiz;
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = quiz.map((item, qIdx) => `
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm transition-all hover:border-indigo-300">
+                    <p class="font-bold text-slate-800 mb-4 text-base">${qIdx + 1}. ${item.question}</p>
+                    <div class="space-y-3">
+                        ${item.options.map((opt, oIdx) => `
+                            <label class="flex items-center p-3 rounded-xl border-2 border-slate-50 hover:border-indigo-100 hover:bg-indigo-50/50 cursor-pointer transition-all group">
+                                <input type="radio" name="q${qIdx}" value="${oIdx}" class="w-5 h-5 text-indigo-600 border-slate-300 focus:ring-indigo-500">
+                                <span class="ml-3 text-sm text-slate-600 group-hover:text-indigo-800">${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div id="feedback${qIdx}" class="mt-4 p-3 rounded-lg text-sm font-bold hidden"></div>
+                </div>
+            `).join('');
+            document.getElementById('quizSection').classList.remove('hidden');
+            document.getElementById('quizSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function checkAnswers() {
+            let score = 0;
+            currentQuizData.forEach((item, qIdx) => {
+                const selected = document.querySelector(`input[name="q${qIdx}"]:checked`);
+                const feedback = document.getElementById(`feedback${qIdx}`);
+                feedback.classList.remove('hidden', 'bg-green-100', 'text-green-700', 'bg-red-100', 'text-red-700');
+                
+                if (selected && parseInt(selected.value) === item.answerIndex) {
+                    score++;
+                    feedback.textContent = "✅ ถูกต้อง! เก่งมากครับ";
+                    feedback.classList.add('bg-green-100', 'text-green-700');
+                } else {
+                    feedback.textContent = `❌ ยังไม่ถูก (คำตอบที่ถูกต้องคือ: ${item.options[item.answerIndex]})`;
+                    feedback.classList.add('bg-red-100', 'text-red-700');
+                }
+            });
+            updateStatus("success", `ตรวจเสร็จสิ้น! คุณได้คะแนน ${score}/${currentQuizData.length}`);
+        }
+
+        // --- TTS Logic ---
+
+        async function handleSpeak() {
+            const text = document.getElementById('textInput').value.trim();
+            if (!text) {
+                updateStatus("error", "กรุณาระบุบทสนทนาก่อนเล่นเสียง");
+                return;
+            }
+
+            const speakerConfigs = [];
+            const lines = text.split('\n').filter(l => l.includes(':'));
+            const speakersFound = new Set();
+            
+            lines.forEach(line => {
+                const name = line.split(':')[0].trim();
+                if (name && !speakersFound.has(name)) {
+                    speakersFound.add(name);
+                    const voice = SPEAKER_VOICES[name] || (speakersFound.size % 2 === 0 ? "Charon" : "Leda");
+                    speakerConfigs.push({
+                        speaker: name,
+                        voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } }
+                    });
+                }
+            });
+
+            setButtonLoading(true);
+            updateStatus("loading", "กำลังประมวลผลเสียงพูดจาก AI...");
+
+            try {
+                const data = await fetchWithRetry(`${TTS_URL}${apiKey}`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: text }] }],
+                        generationConfig: {
+                            responseModalities: ["AUDIO"],
+                            speechConfig: { multiSpeakerVoiceConfig: { speakerVoiceConfigs: speakerConfigs } }
+                        }
+                    })
+                });
+
+                const audioPart = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+                if (audioPart) {
+                    playPcm(audioPart.inlineData.data, audioPart.inlineData.mimeType);
+                }
+            } catch (err) {
+                updateStatus("error", "เกิดข้อผิดพลาดในการเล่นเสียง: " + err.message);
+                setButtonLoading(false);
+            }
+        }
+
+        function playPcm(base64Data, mimeType) {
+            const rateMatch = mimeType.match(/rate=(\d+)/);
+            const sampleRate = rateMatch ? parseInt(rateMatch[1]) : 24000;
+            const pcmData = new Int16Array(Uint8Array.from(atob(base64Data), c => c.charCodeAt(0)).buffer);
+            const wavBlob = pcmToWav(pcmData, sampleRate);
+            const audio = new Audio(URL.createObjectURL(wavBlob));
+            
+            audio.onplay = () => updateStatus("success", "กำลังเล่นบทสนทนาทางการแพทย์...");
+            audio.onended = () => {
+                updateStatus("info", "เล่นจบแล้ว พร้อมสำหรับการวิเคราะห์");
+                setButtonLoading(false);
+            };
+            audio.play();
+        }
+
+        function pcmToWav(pcm16, sampleRate) {
+            const buffer = new ArrayBuffer(44 + pcm16.length * 2);
+            const view = new DataView(buffer);
+            const writeString = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+
+            writeString(0, 'RIFF');
+            view.setUint32(4, 36 + pcm16.length * 2, true);
+            writeString(8, 'WAVE');
+            writeString(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeString(36, 'data');
+            view.setUint32(40, pcm16.length * 2, true);
+
+            for (let i = 0; i < pcm16.length; i++) view.setInt16(44 + i * 2, pcm16[i], true);
+            return new Blob([view], { type: 'audio/wav' });
+        }
+
+        // --- UI Helpers ---
+
+        function updateStatus(type, msg) {
+            const status = document.getElementById('statusMessage');
+            status.textContent = msg;
+            status.className = `mt-4 p-3 text-sm rounded-lg text-center transition-all duration-300 `;
+            if (type === 'error') status.classList.add('bg-red-50', 'text-red-600', 'border', 'border-red-100');
+            else if (type === 'success') status.classList.add('bg-emerald-50', 'text-emerald-600', 'border', 'border-emerald-100');
+            else if (type === 'loading') status.classList.add('bg-indigo-50', 'text-indigo-600', 'border', 'border-indigo-100');
+            else status.classList.add('bg-slate-100', 'text-slate-500');
+        }
+
+        function setButtonLoading(isLoading) {
+            const btn = document.getElementById('speakButton');
+            const text = document.getElementById('speakText');
+            const icon = document.getElementById('speakIcon');
+            btn.disabled = isLoading;
+            if (isLoading) {
+                text.innerHTML = '<div class="spinner"></div>';
+                icon.classList.add('hidden');
+            } else {
+                text.textContent = "ฟังเสียงบทสนทนาทางการแพทย์";
+                icon.classList.remove('hidden');
+            }
+        }
+
+        function showLoading(msg) {
+            document.getElementById('loadingMsg').textContent = msg;
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.add('hidden');
+        }
+
+        function clearInsights() {
+            document.getElementById('vocabSection').classList.add('hidden');
+            document.getElementById('summarySection').classList.add('hidden');
+            document.getElementById('quizSection').classList.add('hidden');
+        }
+
+        function clearAll() {
+            document.getElementById('textInput').value = '';
+            clearInsights();
+            updateStatus("info", "ล้างข้อมูลเรียบร้อยแล้ว");
+        }
+
+        window.onload = () => setButtonLoading(false);
+    </script>
+</body>
+</html>
+
